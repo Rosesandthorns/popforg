@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>heyyyy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0d0f;
+      --card: #141418;
+      --border: #2a2a35;
+      --accent: #ff5f6d;
+      --accent2: #ffcc00;
+      --text: #e8e8f0;
+      --muted: #888899;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: default;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.12;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob1 { width: 500px; height: 500px; background: var(--accent); top: -150px; right: -100px; }
+    .blob2 { width: 400px; height: 400px; background: #5f6dff; bottom: -100px; left: -80px; }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: min(580px, 92vw);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 44px 40px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.03), 0 24px 80px rgba(0,0,0,0.6);
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.012) 2px, rgba(255,255,255,0.012) 4px);
+      pointer-events: none;
+      border-radius: 16px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 4px 10px;
+      margin-bottom: 28px;
+    }
+
+    .lines {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .line {
+      opacity: 0;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .line:last-child { border-bottom: none; }
+    .line.visible { opacity: 1 !important; transform: translate(0,0) !important; }
+
+    .line-num {
+      font-size: 10px;
+      color: var(--muted);
+      min-width: 20px;
+      margin-top: 4px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .line-text {
+      font-family: 'Caveat', cursive;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .line-text.scary { color: var(--accent); }
+
+    .ip-block {
+      display: none;
+      margin-top: 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: rgba(255, 95, 109, 0.08);
+      border: 1px solid rgba(255, 95, 109, 0.25);
+      border-radius: 8px;
+      padding: 8px 14px;
+      word-break: break-all;
+    }
+
+    .ip-block.show { display: block; animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+
+    @keyframes popIn {
+      0%   { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1);    opacity: 1; }
+    }
+
+    .ip-loader {
+      display: inline-block;
+      width: 100px;
+      height: 20px;
+      border-radius: 4px;
+      vertical-align: middle;
+      background: linear-gradient(90deg, var(--border) 25%, #2f2f3e 50%, var(--border) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1s infinite;
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .ip-loader.hidden { display: none; }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 0.9em;
+      background: currentColor;
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blink 0.85s step-end infinite;
+    }
+    .cursor.hidden { display: none; }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    @keyframes wiggle {
+      0%   { transform: translateX(0); }
+      15%  { transform: translateX(-5px) rotate(-0.6deg); }
+      35%  { transform: translateX(5px)  rotate(0.6deg); }
+      55%  { transform: translateX(-3px); }
+      75%  { transform: translateX(2px); }
+      100% { transform: translateX(0); }
+    }
+    .shake { animation: wiggle 0.5s ease; }
+
+    .footer {
+      margin-top: 28px;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer.visible { opacity: 1; }
+
+    .footer-text {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    .badge {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: rgba(255, 204, 0, 0.08);
+      color: var(--accent2);
+      border: 1px solid rgba(255, 204, 0, 0.2);
+      border-radius: 4px;
+      padding: 4px 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+
+  <div class="container">
+    <div class="card">
+      <div class="tag">⚠ &nbsp;important message</div>
+
+      <div class="lines">
+
+        <!-- visually ordered 01, 03, 02, 04 — numbers stay, order of appearance is off -->
+        <div class="line" id="l1" style="transform: translateX(-30px);">
+          <span class="line-num">01</span>
+          <span class="line-text">
+            Heyyyy I know that like, we haven't met but…<span class="cursor" id="c1"></span>
+          </span>
+        </div>
+
+        <div class="line" id="l3" style="transform: translateX(30px);">
+          <span class="line-num">03</span>
+          <span class="line-text scary" id="ip-line">
+            I stole your IP…. It's mine now… it's&nbsp;<span class="ip-loader" id="ip-loader"></span><span class="cursor hidden" id="c3"></span>
+            <span class="ip-block" id="ip-display"></span>
+          </span>
+        </div>
+
+        <div class="line" id="l2" style="transform: translateY(20px);">
+          <span class="line-num">02</span>
+          <span class="line-text">
+            I need you to see how valuable I am at making GitHub websitesss so like…<span class="cursor" id="c2"></span>
+          </span>
+        </div>
+
+        <div class="line" id="l4" style="transform: translateX(-20px);">
+          <span class="line-num">04</span>
+          <span class="line-text">
+            Yeahhhh… sorrry… it will happen again…<span class="cursor" id="c4"></span>
+          </span>
+        </div>
+
+      </div>
+
+      <div class="footer" id="footer">
+        <span class="footer-text">github.io · not a real threat · probably</span>
+        <span class="badge">✦ totally safe</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Lines appear out of order: 01 → 03 → 02 → 04
+    const schedule = [
+      { id: 'l1', cursor: 'c1', delay: 500,  cursorHide: 1600 },
+      { id: 'l3', cursor: null, delay: 1800, cursorHide: null },
+      { id: 'l2', cursor: 'c2', delay: 3400, cursorHide: 1400 },
+      { id: 'l4', cursor: 'c4', delay: 5200, cursorHide: 1600 },
+    ];
+
+    schedule.forEach(({ id, cursor, delay, cursorHide }) => {
+      setTimeout(() => {
+        document.getElementById(id).classList.add('visible');
+        if (cursor && cursorHide) {
+          setTimeout(() => document.getElementById(cursor).classList.add('hidden'), cursorHide);
+        }
+      }, delay);
+    });
+
+    // IP fetch — purely client-side, never sent anywhere
+    fetch('https://api.ipify.org?format=json')
+      .then(r => r.json())
+      .then(({ ip }) => {
+        setTimeout(() => {
+          document.getElementById('ip-loader').classList.add('hidden');
+
+          const display = document.getElementById('ip-display');
+          display.textContent = ip;
+          display.classList.add('show');
+
+          const ipLine = document.getElementById('ip-line');
+          ipLine.classList.add('shake');
+
+          const c3 = document.getElementById('c3');
+          c3.classList.remove('hidden');
+          setTimeout(() => c3.classList.add('hidden'), 2200);
+        }, 2800);
+      })
+      .catch(() => {
+        setTimeout(() => {
+          document.getElementById('ip-loader').classList.add('hidden');
+          const display = document.getElementById('ip-display');
+          display.textContent = '???';
+          display.classList.add('show');
+        }, 2800);
+      });
+
+    setTimeout(() => document.getElementById('footer').classList.add('visible'), 7200);
+  </script>
+</body>
+</html>
